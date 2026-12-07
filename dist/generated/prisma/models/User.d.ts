@@ -1,6 +1,6 @@
 import type * as runtime from "@prisma/client/runtime/client";
-import type * as $Enums from "../enums.js";
-import type * as Prisma from "../internal/prismaNamespace.js";
+import type * as $Enums from "../enums";
+import type * as Prisma from "../internal/prismaNamespace";
 /**
  * Model User
  *
@@ -246,7 +246,7 @@ export type UserCreateInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -262,7 +262,7 @@ export type UserUncheckedCreateInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -310,7 +310,7 @@ export type UserCreateManyInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -458,7 +458,7 @@ export type UserCreateWithoutSessionsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -473,7 +473,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -531,7 +531,7 @@ export type UserCreateWithoutAccountsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -546,7 +546,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -604,7 +604,7 @@ export type UserCreateWithoutTutorProfileInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -619,7 +619,7 @@ export type UserUncheckedCreateWithoutTutorProfileInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -677,7 +677,7 @@ export type UserCreateWithoutBookingsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -692,7 +692,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -750,7 +750,7 @@ export type UserCreateWithoutReviewsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;
@@ -765,7 +765,7 @@ export type UserUncheckedCreateWithoutReviewsInput = {
     email: string;
     emailVerified?: boolean;
     image?: string | null;
-    role: $Enums.UserRole;
+    role?: $Enums.UserRole;
     status?: $Enums.UserStatus;
     createdAt?: Date | string;
     updatedAt?: Date | string;

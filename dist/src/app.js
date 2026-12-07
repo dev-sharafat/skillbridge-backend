@@ -2,6 +2,7 @@ import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
 import { configs } from "./config/config";
+import { setupSwagger } from "./docs/swagger";
 import { auth } from "./lib/auth";
 import { auth as authMiddleware } from "./middleware/auth";
 import globalErrorHandler from "./middleware/globalErrorHandler";
@@ -21,9 +22,10 @@ app.get("/api/auth/me", authMiddleware(), (req, res) => {
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json());
 app.use(express.raw());
+setupSwagger(app);
 app.use("/api", appRouter);
 app.get("/", (req, res) => {
-    res.send("All data fetched");
+    res.send("Server is running successfully...");
 });
 app.use(globalErrorHandler);
 export default app;

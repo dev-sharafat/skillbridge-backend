@@ -13,14 +13,14 @@ export declare const LandingService: {
         } | null;
     } & {
         id: string;
-        userId: string;
-        category: string | null;
-        categoryId: string | null;
-        bio: string | null;
         skills: string[];
         hourlyRate: number;
         ratingAverage: number;
         totalReviews: number;
+        userId: string;
+        category: string | null;
+        categoryId: string | null;
+        bio: string | null;
         defaultMeetLink: string | null;
         availability: import("@prisma/client/runtime/client").JsonValue | null;
     })[]>;
@@ -33,19 +33,19 @@ export declare const LandingService: {
         averageRating: number;
     }[]>;
     getTestimonialsIntoDb: () => Promise<{
+        rating: number;
         id: string;
         createdAt: Date;
-        student: {
-            name: string;
-            image: string | null;
-        };
         tutor: {
             user: {
                 name: string;
                 image: string | null;
             };
         };
-        rating: number;
+        student: {
+            name: string;
+            image: string | null;
+        };
         comment: string | null;
     }[]>;
 };

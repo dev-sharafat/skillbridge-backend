@@ -3,10 +3,10 @@ import { UserStatus } from "../../../generated/prisma/enums";
 export declare const TutorService: {
     upsertTutorProfileIntoDb: (req: Request) => Promise<{
         user: {
-            status: UserStatus;
             email: string;
             id: string;
             name: string;
+            status: UserStatus;
             image: string | null;
         };
         categoryRef: {
@@ -17,23 +17,23 @@ export declare const TutorService: {
         } | null;
     } & {
         id: string;
-        userId: string;
-        category: string | null;
-        categoryId: string | null;
-        bio: string | null;
         skills: string[];
         hourlyRate: number;
         ratingAverage: number;
         totalReviews: number;
+        userId: string;
+        category: string | null;
+        categoryId: string | null;
+        bio: string | null;
         defaultMeetLink: string | null;
         availability: import("@prisma/client/runtime/client").JsonValue | null;
     }>;
     getAllTutorsIntoDb: (req: Request) => Promise<({
         user: {
-            status: UserStatus;
             email: string;
             id: string;
             name: string;
+            status: UserStatus;
             image: string | null;
         };
         categoryRef: {
@@ -44,23 +44,23 @@ export declare const TutorService: {
         } | null;
     } & {
         id: string;
-        userId: string;
-        category: string | null;
-        categoryId: string | null;
-        bio: string | null;
         skills: string[];
         hourlyRate: number;
         ratingAverage: number;
         totalReviews: number;
+        userId: string;
+        category: string | null;
+        categoryId: string | null;
+        bio: string | null;
         defaultMeetLink: string | null;
         availability: import("@prisma/client/runtime/client").JsonValue | null;
     })[]>;
     getTutorByIdIntoDb: (req: Request) => Promise<{
         user: {
-            status: UserStatus;
             email: string;
             id: string;
             name: string;
+            status: UserStatus;
             image: string | null;
         };
         reviews: ({
@@ -70,13 +70,13 @@ export declare const TutorService: {
                 image: string | null;
             };
         } & {
+            rating: number;
             id: string;
             createdAt: Date;
-            studentId: string;
             tutorId: string;
-            rating: number;
-            comment: string | null;
+            studentId: string;
             bookingId: string;
+            comment: string | null;
         })[];
         categoryRef: {
             id: string;
@@ -87,22 +87,22 @@ export declare const TutorService: {
         slots: {
             id: string;
             createdAt: Date;
-            tutorId: string;
             startTime: Date;
             endTime: Date;
             isBooked: boolean;
+            tutorId: string;
             customMeetLink: string | null;
         }[];
     } & {
         id: string;
-        userId: string;
-        category: string | null;
-        categoryId: string | null;
-        bio: string | null;
         skills: string[];
         hourlyRate: number;
         ratingAverage: number;
         totalReviews: number;
+        userId: string;
+        category: string | null;
+        categoryId: string | null;
+        bio: string | null;
         defaultMeetLink: string | null;
         availability: import("@prisma/client/runtime/client").JsonValue | null;
     }>;

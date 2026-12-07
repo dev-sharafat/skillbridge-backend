@@ -1,13 +1,13 @@
 import { Request } from "express";
 export declare const ReviewService: {
     createReviewIntoDb: (req: Request) => Promise<{
+        rating: number;
         id: string;
         createdAt: Date;
-        studentId: string;
         tutorId: string;
-        rating: number;
-        comment: string | null;
+        studentId: string;
         bookingId: string;
+        comment: string | null;
     }>;
     getReviewsByTutorIntoDb: (req: Request) => Promise<({
         student: {
@@ -16,13 +16,13 @@ export declare const ReviewService: {
             image: string | null;
         };
     } & {
+        rating: number;
         id: string;
         createdAt: Date;
-        studentId: string;
         tutorId: string;
-        rating: number;
-        comment: string | null;
+        studentId: string;
         bookingId: string;
+        comment: string | null;
     })[]>;
 };
 //# sourceMappingURL=review.service.d.ts.map

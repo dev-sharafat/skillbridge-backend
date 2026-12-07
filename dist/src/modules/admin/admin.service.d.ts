@@ -1,38 +1,23 @@
 import { Request } from "express";
 export declare const AdminService: {
     getAllUsersIntoDb: () => Promise<{
-        status: import("../../../generated/prisma/enums").UserStatus;
-        role: import("../../../generated/prisma/enums").UserRole;
         email: string;
         id: string;
+        name: string;
+        role: import("../../../generated/prisma/enums").UserRole;
+        status: import("../../../generated/prisma/enums").UserStatus;
         createdAt: Date;
         updatedAt: Date;
-        name: string;
         image: string | null;
     }[]>;
     updateUserStatusIntoDb: (req: Request) => Promise<{
-        status: import("../../../generated/prisma/enums").UserStatus;
-        role: import("../../../generated/prisma/enums").UserRole;
         email: string;
         id: string;
         name: string;
+        role: import("../../../generated/prisma/enums").UserRole;
+        status: import("../../../generated/prisma/enums").UserStatus;
     }>;
     getAllBookingsIntoDb: () => Promise<({
-        slot: {
-            id: string;
-            createdAt: Date;
-            tutorId: string;
-            startTime: Date;
-            endTime: Date;
-            isBooked: boolean;
-            customMeetLink: string | null;
-        };
-        student: {
-            email: string;
-            id: string;
-            name: string;
-            image: string | null;
-        };
         tutor: {
             user: {
                 email: string;
@@ -42,37 +27,52 @@ export declare const AdminService: {
             };
         } & {
             id: string;
-            userId: string;
-            category: string | null;
-            categoryId: string | null;
-            bio: string | null;
             skills: string[];
             hourlyRate: number;
             ratingAverage: number;
             totalReviews: number;
+            userId: string;
+            category: string | null;
+            categoryId: string | null;
+            bio: string | null;
             defaultMeetLink: string | null;
             availability: import("@prisma/client/runtime/client").JsonValue | null;
         };
-        review: {
+        slot: {
             id: string;
             createdAt: Date;
-            studentId: string;
+            startTime: Date;
+            endTime: Date;
+            isBooked: boolean;
             tutorId: string;
+            customMeetLink: string | null;
+        };
+        student: {
+            email: string;
+            id: string;
+            name: string;
+            image: string | null;
+        };
+        review: {
             rating: number;
-            comment: string | null;
+            id: string;
+            createdAt: Date;
+            tutorId: string;
+            studentId: string;
             bookingId: string;
+            comment: string | null;
         } | null;
     } & {
-        status: import("../../../generated/prisma/enums").BookingStatus;
         id: string;
+        status: import("../../../generated/prisma/enums").BookingStatus;
         createdAt: Date;
         updatedAt: Date;
-        meetingLink: string | null;
-        emailSent: boolean;
-        scheduledDate: Date | null;
-        slotId: string;
-        studentId: string;
         tutorId: string;
+        studentId: string;
+        emailSent: boolean;
+        slotId: string;
+        meetingLink: string | null;
+        scheduledDate: Date | null;
     })[]>;
 };
 //# sourceMappingURL=admin.service.d.ts.map

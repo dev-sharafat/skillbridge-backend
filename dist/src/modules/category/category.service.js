@@ -12,13 +12,13 @@ const createNewCategoryIntoDb = async (req) => {
         throw new AppError("Category slug could not be generated", 400);
     }
     const isCategoryExists = await prisma.category.findFirst({
-        where: { name }
+        where: { name },
     });
     if (isCategoryExists) {
         throw new AppError("Category name is already exist..", 400);
     }
     const isSlugExists = await prisma.category.findUnique({
-        where: { slug }
+        where: { slug },
     });
     if (isSlugExists) {
         throw new AppError("Category slug is already exist..", 409);
@@ -28,25 +28,33 @@ const createNewCategoryIntoDb = async (req) => {
             name,
             slug,
             description: description ?? null,
-        }
+        },
     });
     return result;
 };
 const updateCategoryIntoDb = async (req) => {
     const id = req?.params?.id;
     const isCategoryExists = await prisma.category.findFirst({
-        where: { id }
+        where: { id },
     });
     if (!isCategoryExists) {
         throw new AppError("Category is not exist..", 404);
     }
     const data = {};
-    if (req.body.name !== undefined)
+    if (req.body.name !== undefined) {
+        const nameOwner = await prisma.category.findUnique({
+            where: { name: req.body.name },
+        });
+        if (nameOwner && nameOwner.id !== id) {
+            throw new AppError("Category name is already exist..", 409);
+        }
         data.name = req.body.name;
+    }
     if (req.body.description !== undefined)
         data.description = req.body.description;
     if (req.body.slug !== undefined) {
-        const slug = req.body.slug.trim() || slugify(req.body.name ?? isCategoryExists.name);
+        const slug = req.body.slug.trim() ||
+            slugify(req.body.name ?? isCategoryExists.name);
         const slugOwner = await prisma.category.findUnique({ where: { slug } });
         if (slugOwner && slugOwner.id !== id) {
             throw new AppError("Category slug is already exist..", 409);
@@ -62,13 +70,13 @@ const updateCategoryIntoDb = async (req) => {
 const deleteCategoryIntoDb = async (req) => {
     const id = req?.params?.id;
     const isCategoryExists = await prisma.category.findUnique({
-        where: { id }
+        where: { id },
     });
     if (!isCategoryExists) {
         throw new AppError("Category is not exist..", 404);
     }
     const tutorCount = await prisma.tutorProfile.count({
-        where: { categoryId: id }
+        where: { categoryId: id },
     });
     if (tutorCount > 0) {
         throw new AppError("Category is in use by a tutor and cannot be deleted", 409);
@@ -77,12 +85,17 @@ const deleteCategoryIntoDb = async (req) => {
 };
 const getAllCategoryIntoDb = async () => {
     return await prisma.category.findMany({
-        select: { id: true, name: true, slug: true, description: true }
+        select: {
+            id: true,
+            name: true,
+            slug: true,
+            description: true
+        },
     });
 };
 const getCategoryByIdIntoDb = async (categoryId) => {
     const result = await prisma.category.findUnique({
-        where: { id: categoryId }
+        where: { id: categoryId },
     });
     if (!result) {
         throw new AppError("Category not found", 404);
