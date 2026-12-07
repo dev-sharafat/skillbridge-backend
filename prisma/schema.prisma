@@ -15,7 +15,10 @@ enum UserRole {
 
 enum UserStatus {
   ACTIVE
+<<<<<<< HEAD
   SUSPENDED
+=======
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
   BANNED
 }
 
@@ -32,7 +35,11 @@ model User {
   emailVerified Boolean @default(false)
   image         String?
 
+<<<<<<< HEAD
   role   UserRole @default(STUDENT)
+=======
+  role   UserRole
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
   status UserStatus @default(ACTIVE)
 
   createdAt DateTime  @default(now())

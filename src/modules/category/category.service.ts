@@ -2,6 +2,7 @@ import { Request } from "express"
 import { AppError } from "../../error/AppError"
 import { prisma } from "../../lib/prisma"
 
+<<<<<<< HEAD
 const slugify = (value: string) =>
     value
         .toLowerCase()
@@ -19,10 +20,18 @@ const createNewCategoryIntoDb = async (req: Request) => {
 
     const isCategoryExists = await prisma.category.findFirst({
         where: { name }
+=======
+const createNewCategoryIntoDb = async (req: Request) => {
+    const isCategoryExists = await prisma.category.findFirst({
+        where: {
+            name: req?.body?.name
+        }
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
     })
     if (isCategoryExists) {
         throw new AppError("Category name is already exist..", 400)
     }
+<<<<<<< HEAD
 
     const isSlugExists = await prisma.category.findUnique({
         where: { slug }
@@ -36,10 +45,16 @@ const createNewCategoryIntoDb = async (req: Request) => {
             name,
             slug,
             description: description ?? null,
+=======
+    const result = await prisma.category.create({
+        data: {
+            name: req.body.name
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
         }
     })
     return result
 }
+<<<<<<< HEAD
 
 const updateCategoryIntoDb = async (req: Request) => {
     const id = req?.params?.id as string
@@ -71,10 +86,30 @@ const updateCategoryIntoDb = async (req: Request) => {
     const result = await prisma.category.update({
         where: { id },
         data,
+=======
+const updateCategoryIntoDb = async (req: Request) => {
+    const id = req?.params?.id as string
+    const isCategoryExists = await prisma.category.findFirst({
+        where: {
+            id: id
+        }
+    })
+    if (!isCategoryExists) {
+        throw new AppError("Category  is not exist..", 400)
+    }
+    const result = await prisma.category.update({
+        where: {
+            id: id
+        },
+        data: {
+            name: req?.body?.name
+        }
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
     })
     return result
 }
 
+<<<<<<< HEAD
 const deleteCategoryIntoDb = async (req: Request) => {
     const id = req?.params?.id as string
     const isCategoryExists = await prisma.category.findUnique({
@@ -108,12 +143,31 @@ const getCategoryByIdIntoDb = async (categoryId: string) => {
         throw new AppError("Category not found", 404)
     }
     return result
+=======
+
+const getAllCategoryIntoDb = async () => {
+    return await prisma.category.findMany()
+
+}
+const getCategoryByIdIntoDb = async (categoryId: string) => {
+    return await prisma.category.findFirst({
+        where: {
+            id: categoryId
+        }
+    })
+
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
 }
 
 export const CategoryServices = {
     createNewCategoryIntoDb,
     getAllCategoryIntoDb,
     getCategoryByIdIntoDb,
+<<<<<<< HEAD
     updateCategoryIntoDb,
     deleteCategoryIntoDb,
 }
+=======
+    updateCategoryIntoDb
+}
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975

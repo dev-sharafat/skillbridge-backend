@@ -27,12 +27,16 @@ export const auth = (...roles: UserRole[]) => {
                 message: "Your are not authenticate!",
             })
         }
+<<<<<<< HEAD
         const role = session.user.role as string
         const status = (session.user as { status?: string }).status ?? UserStatus.ACTIVE
+=======
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
         req.user = {
             id: session.user.id,
             name: session.user.name,
             email: session.user.email,
+<<<<<<< HEAD
             role,
             status,
         }
@@ -43,6 +47,11 @@ export const auth = (...roles: UserRole[]) => {
             })
         }
         if (roles.length && !roles.includes(role as UserRole)) {
+=======
+            role: session.user.role as string,
+        }
+        if (role.length && !role.includes(req.user.role)) {
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
             return res.status(403).json({
                 success: false,
                 message: "Forbidden! You don't have permission to access this resources!"
@@ -51,3 +60,7 @@ export const auth = (...roles: UserRole[]) => {
         next()
     }
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 3e0a3666c981eee4b48e7f4196577be6aea13975
