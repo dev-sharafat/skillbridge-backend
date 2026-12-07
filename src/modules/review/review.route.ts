@@ -1,10 +1,17 @@
-import express from 'express';
-import { ReviewController } from './review.controller';
+import express from "express"
+import { UserRole } from "../../../generated/prisma/enums"
+import { auth } from "../../middleware/auth"
+import RequestValidator from "../../middleware/request_Validetor"
+import { ReviewController } from "./review.controller"
+import { ReviewValidation } from "./review.validation"
 
 const reviewRouter = express.Router()
-reviewRouter.get(
+
+reviewRouter.post(
     "/",
-    ReviewController.getAllReviews
+    auth(UserRole.STUDENT),
+    RequestValidator(ReviewValidation.create),
+    ReviewController.createReview
 )
 
 export default reviewRouter;

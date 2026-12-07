@@ -1,0 +1,9 @@
+import z from "zod";
+export declare const ReviewValidation: {
+    create: z.ZodObject<{
+        bookingId: z.ZodString;
+        rating: z.ZodNumber;
+        comment: z.ZodOptional<z.ZodString>;
+    }, z.core.$strip>;
+};
+//# sourceMappingURL=review.validation.d.ts.map

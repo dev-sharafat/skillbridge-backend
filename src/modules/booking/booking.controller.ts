@@ -6,21 +6,30 @@ const postBooking = async (req: Request, res: Response) => {
     res.status(201).json({ success: true, message: "Your Booking is successfully created...", data: result })
 }
 
-const getAllBookingByStudentId = async (req: Request, res: Response) => {
-    const result = await BookingService.getAllBookingByStudentIdIntoDb(req)
-    res.status(200).json({ success: true, message: "Booking are fetched...", data: result })
+const getAllBookings = async (req: Request, res: Response) => {
+    const result = await BookingService.getAllBookingsIntoDb(req)
+    res.status(200).json({ success: true, message: "Bookings are fetched...", data: result })
 }
 
-const getBookingByTutorId = async (req: Request, res: Response) => {
-    const result = await BookingService.getAllBookingByTutorIdIntoDb(req)
-    res.status(200).json({ success: true, message: "Booking are fetched...", data: result })
-
+const getBookingById = async (req: Request, res: Response) => {
+    const result = await BookingService.getBookingByIdIntoDb(req)
+    res.status(200).json({ success: true, message: "Booking is fetched...", data: result })
 }
-// const getAllBookings = async (req: Request, res: Response) => {
-//     console.log(req.user)
-//     const result = await BookingService.getAllBookingIntoDb(req)
-//     res.status(200).json({ success: true, message: "All Booking are fetched...", data: result })
-// }
+
+const updateBookingStatus = async (req: Request, res: Response) => {
+    const result = await BookingService.updateBookingStatusIntoDb(req)
+    res.status(200).json({ success: true, message: "Booking status is updated...", data: result })
+}
+
+const getStudentDashboard = async (req: Request, res: Response) => {
+    const result = await BookingService.getStudentDashboardIntoDb(req)
+    res.status(200).json({ success: true, message: "Student dashboard is fetched...", data: result })
+}
+
 export const BookingController = {
-    postBooking, getAllBookingByStudentId, getBookingByTutorId,
+    postBooking,
+    getAllBookings,
+    getBookingById,
+    updateBookingStatus,
+    getStudentDashboard,
 }

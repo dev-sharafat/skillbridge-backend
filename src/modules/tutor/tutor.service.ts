@@ -1,11 +1,18 @@
 import { Request } from "express"
-import { TutorProfileWhereInput } from "../../../generated/prisma/models"
 import { AppError } from "../../error/AppError"
+import { UserStatus } from "../../../generated/prisma/enums"
 import { prisma } from "../../lib/prisma"
 
+const userSelect = {
+    id: true,
+    name: true,
+    email: true,
+    image: true,
+    status: true,
+} as const
 
-const createTutorProfileIntoDb = async (req: Request) => {
-    const userId = req?.user?.id
+const upsertTutorProfileIntoDb = async (req: Request) => {
+    const userId = req.user?.id
 
     if (!userId) {
         throw new AppError("Unauthorized: User not found in request", 401)
@@ -14,14 +21,10 @@ const createTutorProfileIntoDb = async (req: Request) => {
     const {
         bio,
         skills,
-        pricePerHour,
-        availability,
-        category
+        hourlyRate,
+        categoryId,
+        defaultMeetLink,
     } = req.body
-
-    if (!category) {
-        throw new AppError("Category is required", 400)
-    }
 
     const userExists = await prisma.user.findUnique({
         where: { id: userId }
@@ -31,136 +34,151 @@ const createTutorProfileIntoDb = async (req: Request) => {
         throw new AppError("User does not exist in database", 404)
     }
 
-    const existingTutor = await prisma.tutorProfile.findUnique({
-        where: { userId }
-    })
-
-    if (existingTutor) {
-        throw new AppError("Tutor profile already exists", 400)
-    }
-
-
-    const result = await prisma.tutorProfile.create({
-        data: {
-            bio,
-            skills,
-            pricePerHour,
-            availability,
-            user: {
-                connect: { id: userId }
-            },
-            category
+    if (categoryId !== undefined) {
+        const category = await prisma.category.findUnique({
+            where: { id: categoryId }
+        })
+        if (!category) {
+            throw new AppError("Category does not exist", 400)
         }
-    })
-
-    return result
-}
-
-const updateTutorProfileIntoDb = async (req: Request) => {
-    const userId = req?.user?.id
-
-    if (!userId) {
-        throw new AppError("Unauthorized: User not found", 401)
     }
 
-    const {
-        bio,
-        skills,
-        pricePerHour,
-        availability,
-        category, rating
-    } = req.body
-
-    // 1️⃣ Check tutor profile exists
     const existingTutor = await prisma.tutorProfile.findUnique({
         where: { userId }
     })
 
     if (!existingTutor) {
-        throw new AppError("Tutor profile not found", 404)
+        if (categoryId === undefined) {
+            throw new AppError("categoryId is required to create a tutor profile", 400)
+        }
+        if (hourlyRate === undefined) {
+            throw new AppError("hourlyRate is required to create a tutor profile", 400)
+        }
+
+        return await prisma.tutorProfile.create({
+            data: {
+                userId,
+                bio: bio ?? null,
+                skills: skills ?? [],
+                hourlyRate,
+                categoryId,
+                defaultMeetLink: defaultMeetLink ?? null,
+            },
+            include: {
+                user: { select: userSelect },
+                categoryRef: true,
+            }
+        })
     }
 
-
-    const updateData: any = {}
+    const updateData: Record<string, unknown> = {}
 
     if (bio !== undefined) updateData.bio = bio
     if (skills !== undefined) updateData.skills = skills
-    if (pricePerHour !== undefined) updateData.pricePerHour = pricePerHour
-    if (availability !== undefined) updateData.availability = availability
+    if (hourlyRate !== undefined) updateData.hourlyRate = hourlyRate
+    if (categoryId !== undefined) updateData.categoryId = categoryId
+    if (defaultMeetLink !== undefined) updateData.defaultMeetLink = defaultMeetLink
 
-    if (category) {
-        updateData.category = category
-
-    }
-    if (rating !== undefined) updateData.rating = rating
-    // 4️⃣ Update profile
-    const result = await prisma.tutorProfile.update({
+    return await prisma.tutorProfile.update({
         where: { userId },
-        data: updateData
-    })
-
-    return result
-}
-
-
-const getAllTutorProfileIntoDb = async (req: Request) => {
-    const { search } = req.query
-    const searchTerm = (search as string)?.trim();
-    const { rating } = req.query
-    const { pricePerHour } = req.query
-    const orConditions: TutorProfileWhereInput[] = []
-
-    if (searchTerm) {
-        orConditions.push({
-            OR: [
-                {
-                    category: {
-                        contains: searchTerm as string,
-                        mode: "insensitive"
-                    }
-                },
-
-
-            ]
-        })
-    }
-    if (rating) {
-        orConditions.push({
-            OR: [
-                {
-                    rating: Number(rating)
-                    
-                }
-            ]
-        })
-    }
-    if (pricePerHour) {
-        orConditions.push({
-            pricePerHour: Number(pricePerHour) // or equals
-
-        });
-    }
-    const getPost = await prisma.tutorProfile.findMany({
-        where: orConditions.length > 0 ?
-            {
-                OR: orConditions
-            } :
-            {}
-    })
-    return getPost;
-}
-const getTutorProfileByIdIntoDb = async (req: Request) => {
-    const { id } = req.params
-    return await prisma.tutorProfile.findFirst({
-        where: {
-            id: id as string
+        data: updateData,
+        include: {
+            user: { select: userSelect },
+            categoryRef: true,
         }
     })
 }
 
+const getAllTutorsIntoDb = async (req: Request) => {
+    const { search } = req.query
+    const category = (req.query.category ?? req.query.categoryId) as string | undefined
+    const maxRateRaw = (req.query.maxRate ?? req.query.pricePerHour) as string | undefined
+    const minRatingRaw = (req.query.minRating ?? req.query.rating) as string | undefined
+    const searchTerm = (search as string | undefined)?.trim()
 
+    const where: Record<string, any> = {
+        user: { status: UserStatus.ACTIVE }
+    }
 
+    if (searchTerm) {
+        where.OR = [
+            { user: { name: { contains: searchTerm, mode: "insensitive" } } },
+            { categoryRef: { name: { contains: searchTerm, mode: "insensitive" } } },
+        ]
+    }
+
+    if (category) {
+        where.categoryRef = {
+            OR: [
+                { id: category },
+                { slug: category },
+                { name: { equals: category, mode: "insensitive" } },
+            ]
+        }
+    }
+
+    if (maxRateRaw !== undefined && maxRateRaw !== "") {
+        const maxRate = Number(maxRateRaw)
+        if (Number.isNaN(maxRate)) {
+            throw new AppError("maxRate must be a number", 400)
+        }
+        where.hourlyRate = { lte: maxRate }
+    }
+
+    if (minRatingRaw !== undefined && minRatingRaw !== "") {
+        const minRating = Number(minRatingRaw)
+        if (Number.isNaN(minRating)) {
+            throw new AppError("minRating must be a number", 400)
+        }
+        where.ratingAverage = { gte: minRating }
+    }
+
+    return await prisma.tutorProfile.findMany({
+        where,
+        include: {
+            user: { select: userSelect },
+            categoryRef: true,
+        },
+        orderBy: { ratingAverage: "desc" }
+    })
+}
+
+const getTutorByIdIntoDb = async (req: Request) => {
+    const id = req.params.id as string
+
+    const tutor = await prisma.tutorProfile.findFirst({
+        where: {
+            id,
+            user: { status: UserStatus.ACTIVE }
+        },
+        include: {
+            user: { select: userSelect },
+            categoryRef: true,
+            reviews: {
+                orderBy: { createdAt: "desc" },
+                include: {
+                    student: { select: { id: true, name: true, image: true } }
+                }
+            },
+            slots: {
+                where: {
+                    isBooked: false,
+                    startTime: { gte: new Date() }
+                },
+                orderBy: { startTime: "asc" }
+            }
+        }
+    })
+
+    if (!tutor) {
+        throw new AppError("Tutor profile not found", 404)
+    }
+
+    return tutor
+}
 
 export const TutorService = {
-    createTutorProfileIntoDb, getAllTutorProfileIntoDb, getTutorProfileByIdIntoDb, updateTutorProfileIntoDb
+    upsertTutorProfileIntoDb,
+    getAllTutorsIntoDb,
+    getTutorByIdIntoDb,
 }

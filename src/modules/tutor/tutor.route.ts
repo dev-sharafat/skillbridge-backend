@@ -2,31 +2,19 @@ import express from "express"
 import { UserRole } from "../../../generated/prisma/enums"
 import { auth } from "../../middleware/auth"
 import RequestValidator from "../../middleware/request_Validetor"
+import availabilityRoute from "../availability/availability.route"
 import { TutorController } from "./tutor.controller"
 import { TutorValidation } from "./tutor.validation"
+
 const TutorRoute = express.Router()
 
-TutorRoute.post(
-    "/", auth(UserRole.TUTOR),
-    RequestValidator(TutorValidation.create),
-    TutorController.createTutorProfile
+TutorRoute.use("/availability", availabilityRoute)
 
-)
-TutorRoute.patch(
-    "/:id", auth(UserRole.TUTOR),
-    RequestValidator(TutorValidation.create),
-    TutorController.updateTutorProfile
-
-)
-TutorRoute.get(
-    "/",
-    TutorController.getAllTutorProfile
-
-)
-TutorRoute.get(
-    "/:id", auth(UserRole.TUTOR),
-    TutorController.getTutorProfileById
-
+TutorRoute.put(
+    "/profile",
+    auth(UserRole.TUTOR),
+    RequestValidator(TutorValidation.upsert),
+    TutorController.upsertTutorProfile
 )
 
 export default TutorRoute

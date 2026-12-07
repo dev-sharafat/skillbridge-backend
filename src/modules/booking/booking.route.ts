@@ -1,27 +1,36 @@
 import express from "express"
-import { auth } from "../../middleware/auth"
 import { UserRole } from "../../../generated/prisma/enums"
-import { BookingController } from "./booking.controller"
+import { auth } from "../../middleware/auth"
 import RequestValidator from "../../middleware/request_Validetor"
+import { BookingController } from "./booking.controller"
 import { BookingValidation } from "./booking.validation"
 
 const bookingRoute = express.Router()
+
 bookingRoute.post(
     "/",
-    auth(UserRole.STUDENT),RequestValidator(BookingValidation.create),
+    auth(UserRole.STUDENT),
+    RequestValidator(BookingValidation.create),
     BookingController.postBooking
 )
+
 bookingRoute.get(
     "/",
-    auth(UserRole.STUDENT),BookingController.getAllBookingByStudentId
+    auth(UserRole.STUDENT, UserRole.TUTOR, UserRole.ADMIN),
+    BookingController.getAllBookings
 )
+
+bookingRoute.patch(
+    "/:id/status",
+    auth(UserRole.STUDENT, UserRole.TUTOR),
+    RequestValidator(BookingValidation.updateStatus),
+    BookingController.updateBookingStatus
+)
+
 bookingRoute.get(
-    "/:tutorId",
-    auth(UserRole.STUDENT),BookingController.getBookingByTutorId
+    "/:id",
+    auth(UserRole.STUDENT, UserRole.TUTOR, UserRole.ADMIN),
+    BookingController.getBookingById
 )
-// bookingRoute.get(
-//     "/admin",
-//     auth(UserRole.STUDENT),
-//     BookingController.getAllBookings
-// )
+
 export default bookingRoute

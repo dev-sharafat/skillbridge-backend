@@ -1,23 +1,13 @@
 import z from "zod";
 
-const create = z.object({
-    bio: z.string().optional(),
-    skills: z.array(z.string()),
-    pricePerHour: z.number(),
-    rating: z.number(),
-    availability: z.any(),
-    // userId:z.string()
-
-})
-const update = z.object({
+const upsert = z.object({
     bio: z.string().optional(),
     skills: z.array(z.string()).optional(),
-    pricePerHour: z.number().optional(),
-    rating: z.number().optional(),
-    availability: z.any().optional()
-
+    hourlyRate: z.number().nonnegative().optional(),
+    categoryId: z.string().optional(),
+    defaultMeetLink: z.string().optional(),
 })
 
-export const TutorValidation ={
-    create,update
+export const TutorValidation = {
+    upsert
 }

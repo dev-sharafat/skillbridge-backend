@@ -2,11 +2,16 @@ import express from "express"
 import { UserRole } from "../../../generated/prisma/enums"
 import { auth } from "../../middleware/auth"
 import RequestValidator from "../../middleware/request_Validetor"
+import { BookingController } from "../booking/booking.controller"
 import { StudentController } from "./student.controller"
 import { StudentValidation } from "./student.validation"
 const studentRouter = express.Router()
 
-
+studentRouter.get(
+    "/dashboard",
+    auth(UserRole.STUDENT),
+    BookingController.getStudentDashboard
+)
 
 studentRouter.get(
     "/:studentId",

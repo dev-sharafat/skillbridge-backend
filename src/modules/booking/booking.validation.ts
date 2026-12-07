@@ -1,17 +1,14 @@
 import z from "zod";
 
 const create = z.object({
-    scheduledDate:z.string(),
-    status:z.string(),
-    tutorId:z.string()
+    slotId: z.string().min(1),
 })
 
-const update = z.object({
-    scheduleDate: z.string(),
-    status:z.string,
-
+const updateStatus = z.object({
+    status: z.enum(["COMPLETED", "CANCELLED"]),
 })
 
 export const BookingValidation = {
-    create,update
+    create,
+    updateStatus,
 }

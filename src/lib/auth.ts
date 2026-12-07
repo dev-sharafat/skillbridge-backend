@@ -1,24 +1,14 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
-import nodemailer from "nodemailer";
+import { configs } from "../config/config";
 // If your Prisma file is located elsewhere, you can change the path
-
-const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false, // Use true for port 465, false for port 587
-    auth: {
-        user: process.env.USER_NAME,
-        pass: process.env.USER_PASSWORD,
-    },
-});
 
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "", ...etc
     }),
-    trustedOrigins: [process.env.APP_URL!],
+    trustedOrigins: [configs.app_url!],
     user: {
         additionalFields: {
             status: {

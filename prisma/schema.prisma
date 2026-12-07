@@ -15,6 +15,7 @@ enum UserRole {
 
 enum UserStatus {
   ACTIVE
+  SUSPENDED
   BANNED
 }
 
@@ -31,7 +32,7 @@ model User {
   emailVerified Boolean @default(false)
   image         String?
 
-  role   UserRole
+  role   UserRole @default(STUDENT)
   status UserStatus @default(ACTIVE)
 
   createdAt DateTime  @default(now())
@@ -102,34 +103,75 @@ model Verification {
 
 // PROJECT MODELS
 model Category {
-  id     String         @id @default(uuid())
-  name   String         @unique
- 
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tutors TutorProfile[]
 
   @@map("category")
 }
 
 model TutorProfile {
-  id           String   @id @default(uuid())
-  bio          String?
-  skills       String[]
-  pricePerHour Float
-  rating       Float    
-  availability Json?
+  id             String   @id @default(uuid())
+  bio            String?
+  skills         String[]
+  hourlyRate     Float
+  ratingAverage  Float    @default(0)
+  totalReviews   Int      @default(0)
+  defaultMeetLink String?
+  // Legacy JSON availability, superseded by the AvailabilitySlot model.
+  availability   Json?
 
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  category String
-  
+  // Legacy free-text category, superseded by categoryId.
+  category   String?
+  categoryId String?
+  categoryRef Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  bookings Booking[] @relation("TutorBookings")
+  bookings Booking[]       @relation("TutorBookings")
+  slots    AvailabilitySlot[]
+  reviews  Review[]
+
+  @@index([categoryId])
+  @@map("TutorProfile")
+}
+
+model AvailabilitySlot {
+  id            String   @id @default(uuid())
+  startTime     DateTime
+  endTime       DateTime
+  isBooked      Boolean  @default(false)
+  customMeetLink String?
+  createdAt     DateTime @default(now())
+
+  tutorId String
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  booking Booking?
+
+  @@index([tutorId])
+  @@index([isBooked])
+  @@map("AvailabilitySlot")
 }
 
 model Booking {
-  id            String        @id @default(uuid())
-  scheduledDate DateTime
-  status        BookingStatus @default(CONFIRMED)
+  id          String        @id @default(uuid())
+  meetingLink String?
+  status      BookingStatus @default(CONFIRMED)
+  emailSent   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  // Legacy scheduled date, superseded by the linked slot's start/end time.
+  scheduledDate DateTime?
+
+  slotId String @unique
+  slot   AvailabilitySlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
 
   studentId String
   student   User   @relation("StudentBookings", fields: [studentId], references: [id])
@@ -138,6 +180,10 @@ model Booking {
   tutor   TutorProfile @relation("TutorBookings", fields: [tutorId], references: [id])
 
   review Review?
+
+  @@index([studentId])
+  @@index([tutorId])
+  @@map("Booking")
 }
 
 model Review {
@@ -149,6 +195,12 @@ model Review {
   studentId String
   student   User   @relation(fields: [studentId], references: [id])
 
+  tutorId String
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id])
+
   bookingId String  @unique
   booking   Booking @relation(fields: [bookingId], references: [id])
+
+  @@index([tutorId])
+  @@map("Review")
 }
